@@ -30,8 +30,6 @@ lang: zh-CN
 
 ## 发布到 GitHub Pages
 
-1. 用 `Sharpshooter10086` 登录 GitHub，创建公开仓库 `Sharpshooter10086.github.io`。
-2. 把此目录的源码提交到仓库的 `main` 分支，包括隐藏的 `.github/` 目录。`dist/` 由构建自动生成。
-3. 在仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**，然后在 **Actions → Publish blog** 点击 **Run workflow**。之后推送到 `main` 会自动更新网站。
+此仓库的发布源是 GitHub Actions。把文章提交到 `main` 分支后，**Publish blog** 工作流会自动构建并发布网站。也可以在仓库的 **Actions → Publish blog** 手动运行。`dist/` 由工作流生成。
 
-默认地址为 [sharpshooter10086.github.io](https://sharpshooter10086.github.io/)。
+网站地址为 [sharpshooter10086.github.io](https://sharpshooter10086.github.io/)。
