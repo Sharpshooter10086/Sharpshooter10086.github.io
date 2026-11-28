@@ -54,11 +54,16 @@ function readPost(file) {
   };
 }
 
-const posts = readdirSync(path.join(root, 'posts'))
-  .filter((file) => file.endsWith('.md'))
+const posts = readdirSync(path.join(root, 'posts'), { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+  .map((entry) => path.relative(path.join(root, 'posts'), path.join(entry.parentPath, entry.name)))
   .map(readPost)
   .filter((post) => !post.draft)
   .sort((first, second) => second.date.localeCompare(first.date) || first.slug.localeCompare(second.slug));
+
+if (new Set(posts.map((post) => post.slug)).size !== posts.length) {
+  throw new Error('Post filenames must be unique across the posts directory.');
+}
 
 const topics = [...new Set(posts.flatMap((post) => post.tags))].sort((a, b) => a.localeCompare(b));
 const articlePath = (post) => `writing/${post.slug}/index.html`;
