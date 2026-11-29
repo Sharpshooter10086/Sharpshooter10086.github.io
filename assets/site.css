@@ -30,7 +30,7 @@ h1, h2, h3, p { margin-block: 0; }
 section[id], div[id], .prose :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 1.5rem; }
 
 .site-frame { width: min(1184px, calc(100% - 96px)); margin-inline: auto; }
-.reading-frame { width: min(760px, calc(100% - 64px)); margin: 72px auto 96px; }
+.reading-frame { --reading-font-size: 1.21rem; width: min(760px, calc(100% - 64px)); margin: 72px auto 96px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; z-index: 2; top: -4rem; left: 1rem; padding: .5rem 1rem; color: var(--ink); background: var(--paper); }
 .skip:focus { top: .5rem; }
@@ -191,8 +191,9 @@ section[id], div[id], .prose :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 1.5rem;
 .toc h2 { font-size: .88rem; }
 .toc ul { margin: .45rem 0 0; padding-left: 1.25rem; }
 .toc a { color: var(--accent); font-size: .89rem; }
+.toc .katex { font-size: 1em; }
 .toc-level-3 { margin-left: 1rem; }
-.prose { font: 1.21rem/1.76 var(--display); overflow-wrap: anywhere; }
+.prose { font: var(--reading-font-size)/1.76 var(--display); overflow-wrap: anywhere; }
 .prose :is(h1,h2,h3,h4,h5,h6) { margin: 1.65em 0 .45em; line-height: 1.2; }
 .prose:lang(zh) { line-height: 1.9; }
 .prose h2 { font-size: 1.9rem; letter-spacing: -.025em; }
@@ -200,6 +201,7 @@ section[id], div[id], .prose :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 1.5rem;
 .prose p + p { margin-top: 1em; }
 .prose a { color: var(--accent); }
 .prose img { max-width: 100%; height: auto; }
+.prose .katex { font-size: var(--reading-font-size); letter-spacing: normal; }
 .prose .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: .25em; }
 .prose .katex-display > .katex { width: max-content; min-width: 100%; }
 .prose pre { overflow-x: auto; padding: 1rem 1.2rem; background: #192a38; color: #fff9ec; border-radius: 6px; }
