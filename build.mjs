@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +7,10 @@ import markedKatex from './vendor/marked-katex-extension.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = path.join(root, 'dist');
+const stylesheet = 'assets/site.css';
+const stylesheetVersion = createHash('sha256')
+  .update(readFileSync(path.join(root, stylesheet)))
+  .digest('hex').slice(0, 12);
 const site = JSON.parse(readFileSync(path.join(root, 'site.json'), 'utf8'));
 const siteUrl = (process.env.SITE_URL || site.url).replace(/\/$/, '');
 const dateFormat = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -101,7 +106,7 @@ function layout(file, { title, description = site.description, current, content,
   <link rel="alternate" type="application/rss+xml" title="${escape(site.name)} RSS" href="${href('feed.xml')}">
   <link rel="icon" href="${href('assets/favicon.png')}" type="image/png">
   ${math ? `<link rel="stylesheet" href="${href('assets/katex/katex.min.css')}">` : ''}
-  <link rel="stylesheet" href="${href('assets/site.css')}">
+  <link rel="stylesheet" href="${href(stylesheet)}?v=${stylesheetVersion}">
   ${search ? `<script src="${href('assets/search.js')}" defer></script>` : ''}
 </head>
 <body>
