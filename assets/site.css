@@ -200,6 +200,8 @@ section[id], div[id], .prose :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: 1.5rem;
 .prose p + p { margin-top: 1em; }
 .prose a { color: var(--accent); }
 .prose img { max-width: 100%; height: auto; }
+.prose .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: .25em; }
+.prose .katex-display > .katex { width: max-content; min-width: 100%; }
 .prose pre { overflow-x: auto; padding: 1rem 1.2rem; background: #192a38; color: #fff9ec; border-radius: 6px; }
 .prose code { font-family: ui-monospace, monospace; font-size: .8em; }
 .prose :not(pre) > code { padding: .1em .25em; border-radius: 3px; background: #ede7db; }

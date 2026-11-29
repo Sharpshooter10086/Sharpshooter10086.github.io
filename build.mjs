@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } f
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Marked } from './vendor/marked.mjs';
+import markedKatex from './vendor/marked-katex-extension.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = path.join(root, 'dist');
@@ -11,6 +12,14 @@ const dateFormat = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeZ
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
+
+function headingLabel(tokens, parser) {
+  return tokens.map((token) => {
+    if (token.type === 'inlineKatex') return parser.parseInline([token]);
+    if (token.tokens) return headingLabel(token.tokens, parser);
+    return escape(parser.parseInline([token], parser.textRenderer));
+  }).join('');
+}
 
 function readPost(file) {
   const source = readFileSync(path.join(root, 'posts', file), 'utf8').replace(/\r\n/g, '\n');
@@ -35,13 +44,13 @@ function readPost(file) {
   const markdown = new Marked({
     renderer: {
       heading({ tokens, depth }) {
-        const label = this.parser.parseInline(tokens, this.parser.textRenderer);
+        const label = headingLabel(tokens, this.parser);
         const id = `section-${headings.length + 1}`;
         headings.push({ id, label, depth });
         return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
       },
     },
-  });
+  }).use(markedKatex({ nonStandard: true, throwOnError: false, strict: 'ignore' }));
   const html = markdown.parse(body);
   const han = /\p{Script=Han}/gu;
   const words = (body.replace(han, ' ').match(/[\p{L}\p{N}]+/gu) || []).length;
@@ -49,6 +58,7 @@ function readPost(file) {
   const minutes = Math.max(1, Math.ceil(words / 220 + hanCount / 400));
   return {
     title, date, published, description, lang, slug, body, html, headings, minutes,
+    math: html.includes('class="katex'),
     draft: fields.draft === 'true',
     tags,
   };
@@ -71,7 +81,7 @@ const topicPath = (topic) => `topics/${Buffer.from(topic).toString('base64url')}
 const absolute = (file) => `${siteUrl}/${file === 'index.html' ? '' : file.replace(/\/index\.html$/, '/')}`;
 const stamp = (post) => `<time datetime="${post.date}">${dateFormat.format(post.published)}</time>`;
 
-function layout(file, { title, description = site.description, current, content, search = false }) {
+function layout(file, { title, description = site.description, current, content, search = false, math = false }) {
   const href = (target) => path.posix.relative(path.posix.dirname(file), target);
   const nav = [
     ['文章', 'index.html', 'writing'],
@@ -90,6 +100,7 @@ function layout(file, { title, description = site.description, current, content,
   <link rel="canonical" href="${escape(absolute(file))}">
   <link rel="alternate" type="application/rss+xml" title="${escape(site.name)} RSS" href="${href('feed.xml')}">
   <link rel="icon" href="${href('assets/favicon.png')}" type="image/png">
+  ${math ? `<link rel="stylesheet" href="${href('assets/katex/katex.min.css')}">` : ''}
   <link rel="stylesheet" href="${href('assets/site.css')}">
   ${search ? `<script src="${href('assets/search.js')}" defer></script>` : ''}
 </head>
@@ -232,7 +243,7 @@ writePage('search/index.html', {
 for (const post of posts) {
   const sections = post.headings.filter(({ depth }) => depth === 2 || depth === 3);
   writePage(articlePath(post), {
-    title: post.title, description: post.description,
+    title: post.title, description: post.description, math: post.math,
     content: (href) => `<article class="reading-frame">
       <a class="back-link" href="${href('index.html')}#writing">← 返回文章列表</a>
       <div lang="${escape(post.lang)}">
@@ -241,7 +252,7 @@ for (const post of posts) {
           <h1>${escape(post.title)}</h1>
           <p>${escape(post.description)}</p>
         </header>
-        ${sections.length ? `<nav class="toc" aria-label="文章目录"><h2>目录</h2><ul>${sections.map(({ id, label, depth }) => `<li class="toc-level-${depth}"><a href="#${id}">${escape(label)}</a></li>`).join('')}</ul></nav>` : ''}
+        ${sections.length ? `<nav class="toc" aria-label="文章目录"><h2>目录</h2><ul>${sections.map(({ id, label, depth }) => `<li class="toc-level-${depth}"><a href="#${id}">${label}</a></li>`).join('')}</ul></nav>` : ''}
         <div class="prose">${post.html}</div>
       </div>
       <div class="article-topics">${topicLinks(post.tags, href)}</div>
