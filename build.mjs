@@ -38,9 +38,9 @@ function readPost(file) {
   const { title, date, description, lang = 'zh-CN' } = fields;
   const tags = [...new Set((fields.tags || '').split(',').map((tag) => tag.trim()).filter(Boolean))];
   const published = new Date(`${date}T00:00:00Z`);
-  if (!title || !description || !tags.length || !/^\d{4}-\d{2}-\d{2}$/.test(date)
+  if (!title || !description || !/^\d{4}-\d{2}-\d{2}$/.test(date)
       || Number.isNaN(+published) || published.toISOString().slice(0, 10) !== date) {
-    throw new Error(`${file} needs a title, description, tags, and a valid YYYY-MM-DD date.`);
+    throw new Error(`${file} needs a title, description, and a valid YYYY-MM-DD date.`);
   }
   const slug = path.basename(file, '.md');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`Invalid post filename: ${file}`);
@@ -260,7 +260,7 @@ for (const post of posts) {
         ${sections.length ? `<nav class="toc" aria-label="文章目录"><h2>目录</h2><ul>${sections.map(({ id, label, depth }) => `<li class="toc-level-${depth}"><a href="#${id}">${label}</a></li>`).join('')}</ul></nav>` : ''}
         <div class="prose">${post.html}</div>
       </div>
-      <div class="article-topics">${topicLinks(post.tags, href)}</div>
+      ${post.tags.length ? `<div class="article-topics">${topicLinks(post.tags, href)}</div>` : ''}
     </article>`,
   });
 }
